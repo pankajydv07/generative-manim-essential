@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generative Manim - Qwen Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        input[type="text"], textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-section {
+            margin-top: 40px;
+        }
+
+        .result-box {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .code-output {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.4;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .video-container {
+            text-align: center;
+        }
+
+        video {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status {
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .workflow-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .step {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+            transition: border-color 0.3s;
+        }
+
+        .step.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .step.completed {
+            border-color: #28a745;
+            background: #f0fff4;
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: #6c757d;
+            color: white;
+            border-radius: 50%;
+            line-height: 30px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .step.active .step-number {
+            background: #667eea;
+        }
+
+        .step.completed .step-number {
+            background: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Generative Manim</h1>
+            <p>Create Mathematical Animations with Qwen AI - Powered by Nebius</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Workflow Steps -->
+            <div class="workflow-steps">
+                <div class="step" id="step1">
+                    <div class="step-number">1</div>
+                    <h3>Describe Animation</h3>
+                    <p>Enter your mathematical concept</p>
+                </div>
+                <div class="step" id="step2">
+                    <div class="step-number">2</div>
+                    <h3>Generate Code</h3>
+                    <p>AI creates Manim code</p>
+                </div>
+                <div class="step" id="step3">
+                    <div class="step-number">3</div>
+                    <h3>Render Video</h3>
+                    <p>Convert to MP4 animation</p>
+                </div>
+            </div>
+
+            <!-- Input Form -->
+            <div class="form-section">
+                <div class="form-group">
+                    <label for="prompt">Animation Description:</label>
+                    <textarea 
+                        id="prompt" 
+                        placeholder="Describe the mathematical animation you want to create. For example: 'Create an animation showing the Pythagorean theorem with a right triangle, showing squares on each side and the relationship a² + b² = c²'"
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="model">AI Model:</label>
+                    <select id="model">
+                        <option value="Qwen/Qwen3-Coder-480B-A35B-Instruct">Qwen3-Coder-480B (Recommended)</option>
+                        <option value="gpt-4o">GPT-4o</option>
+                        <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="aspect_ratio">Video Aspect Ratio:</label>
+                    <select id="aspect_ratio">
+                        <option value="16:9">16:9 (Widescreen)</option>
+                        <option value="4:3">4:3 (Standard)</option>
+                        <option value="1:1">1:1 (Square)</option>
+                        <option value="9:16">9:16 (Portrait)</option>
+                    </select>
+                </div>
+
+                <button class="btn" onclick="generateCode()" id="generateBtn">
+                    🤖 Generate Manim Code
+                </button>
+                <button class="btn" onclick="renderVideo()" id="renderBtn" disabled>
+                    🎬 Render Video
+                </button>
+                <button class="btn" onclick="generateAndRender()" id="fullWorkflowBtn">
+                    ⚡ Full Workflow (Generate + Render)
+                </button>
+            </div>
+
+            <!-- Status Messages -->
+            <div id="statusContainer"></div>
+
+            <!-- Results -->
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <!-- Generated Code -->
+                <div class="result-box" id="codeSection" style="display: none;">
+                    <div class="result-title">📝 Generated Manim Code:</div>
+                    <div class="code-output" id="generatedCode"></div>
+                </div>
+
+                <!-- Video Output -->
+                <div class="result-box" id="videoSection" style="display: none;">
+                    <div class="result-title">🎥 Generated Video:</div>
+                    <div class="video-container">
+                        <video id="resultVideo" controls style="display: none;">
+                            Your browser does not support the video tag.
+                        </video>
+                        <div id="videoInfo"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let generatedCode = '';
+        let currentStep = 1;
+
+        const API_BASE = window.location.origin;
+
+        function updateStep(step) {
+            // Reset all steps
+            for (let i = 1; i <= 3; i++) {
+                const stepEl = document.getElementById(`step${i}`);
+                stepEl.classList.remove('active', 'completed');
+                if (i < step) {
+                    stepEl.classList.add('completed');
+                } else if (i === step) {
+                    stepEl.classList.add('active');
+                }
+            }
+            currentStep = step;
+        }
+
+        function showStatus(message, type = 'info') {
+            const container = document.getElementById('statusContainer');
+            container.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+
+        function hideStatus() {
+            document.getElementById('statusContainer').innerHTML = '';
+        }
+
+        async function generateCode() {
+            const prompt = document.getElementById('prompt').value.trim();
+            const model = document.getElementById('model').value;
+            
+            if (!prompt) {
+                showStatus('Please enter an animation description.', 'error');
+                return;
+            }
+
+            updateStep(2);
+            const generateBtn = document.getElementById('generateBtn');
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<span class="loading"></span>Generating Code...';
+            
+            showStatus('🤖 AI is generating Manim code...', 'info');
+
+            try {
+                const response = await fetch(`${API_BASE}/api/generate-code`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        model: model
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.code) {
+                    generatedCode = data.code;
+                    document.getElementById('generatedCode').textContent = generatedCode;
+                    document.getElementById('codeSection').style.display = 'block';
+                    document.getElementById('resultsSection').style.display = 'block';
+                    document.getElementById('renderBtn').disabled = false;
+                    
+                    showStatus('✅ Code generated successfully! You can now render the video.', 'success');
+                    updateStep(3);
+                } else {
+                    throw new Error(data.error || 'Failed to generate code');
+                }
+            } catch (error) {
+                showStatus(`❌ Error generating code: ${error.message}`, 'error');
+                updateStep(1);
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '🤖 Generate Manim Code';
+            }
+        }
+
+        async function renderVideo() {
+            if (!generatedCode) {
+                showStatus('Please generate code first.', 'error');
+                return;
+            }
+
+            const aspectRatio = document.getElementById('aspect_ratio').value;
+            const renderBtn = document.getElementById('renderBtn');
+            renderBtn.disabled = true;
+            renderBtn.innerHTML = '<span class="loading"></span>Rendering Video...';
+
+            showStatus('🎬 Rendering video... This may take a few minutes depending on complexity.', 'info');
+
+            // Create an AbortController for timeout handling
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 300000); // 5 minutes timeout
+
+            try {
+                const response = await fetch(`${API_BASE}/api/render-video`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        code: generatedCode,
+                        aspect_ratio: aspectRatio
+                    }),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId); // Clear timeout if request completes
+
+                if (!response.ok) {
+                    // Try to get error details from response
+                    let errorMsg = `Server error: ${response.status}`;
+                    try {
+                        const errorData = await response.json();
+                        errorMsg = errorData.error || errorMsg;
+                    } catch (e) {
+                        // If can't parse JSON, use status text
+                        errorMsg = response.statusText || errorMsg;
+                    }
+                    throw new Error(errorMsg);
+                }
+
+                const data = await response.json();
+
+                if (data.video_url) {
+                    const videoUrl = data.video_url.startsWith('http') ? data.video_url : `${API_BASE}${data.video_url}`;
+                    const videoElement = document.getElementById('resultVideo');
+                    videoElement.src = videoUrl;
+                    videoElement.style.display = 'block';
+                    document.getElementById('videoSection').style.display = 'block';
+                    
+                    // Extract filename from URL for display
+                    const filename = videoUrl.split('/').pop() || 'video.mp4';
+                    
+                    document.getElementById('videoInfo').innerHTML = `
+                        <p><strong>Video File:</strong> ${filename}</p>
+                        <p><strong>Status:</strong> ${data.message || 'Video rendered successfully'}</p>
+                        <p><strong>Download:</strong> <a href="${videoUrl}" download="${filename}" class="btn">📥 Download Video</a></p>
+                        <p><strong>Share:</strong> <a href="${videoUrl}" target="_blank" class="btn">🔗 Open in New Tab</a></p>
+                    `;
+                    
+                    showStatus('🎉 Video rendered successfully!', 'success');
+                } else {
+                    throw new Error(data.error || 'Video generation failed - no video URL received');
+                }
+            } catch (error) {
+                clearTimeout(timeoutId); // Clear timeout if error occurs
+                
+                let errorMessage = error.message;
+                
+                // Handle different types of errors
+                if (error.name === 'AbortError') {
+                    errorMessage = 'Video rendering timed out after 5 minutes. Try with simpler animation or check server logs.';
+                } else if (error.message.includes('Failed to fetch')) {
+                    errorMessage = 'Network error: Could not connect to server. Check if the server is running.';
+                } else if (error.message.includes('NetworkError')) {
+                    errorMessage = 'Network error: Connection lost during video rendering.';
+                }
+                
+                showStatus(`❌ Error rendering video: ${errorMessage}`, 'error');
+                console.error('Video rendering error:', error);
+            } finally {
+                renderBtn.disabled = false;
+                renderBtn.innerHTML = '🎬 Render Video';
+            }
+        }
+
+        async function generateAndRender() {
+            const fullBtn = document.getElementById('fullWorkflowBtn');
+            fullBtn.disabled = true;
+            fullBtn.innerHTML = '<span class="loading"></span>Running Full Workflow...';
+
+            try {
+                await generateCode();
+                if (generatedCode) {
+                    await renderVideo();
+                }
+            } finally {
+                fullBtn.disabled = false;
+                fullBtn.innerHTML = '⚡ Full Workflow (Generate + Render)';
+            }
+        }
+
+        // Example prompts for quick testing
+        const examplePrompts = [
+            "Create an animation showing the Pythagorean theorem with a right triangle, displaying squares on each side and the equation a² + b² = c²",
+            "Animate the concept of derivatives by showing a function and its tangent line moving along the curve",
+            "Create a visualization of the sine and cosine functions on the unit circle",
+            "Show the quadratic formula with a parabola and its roots",
+            "Animate a proof of the sum of first n natural numbers equals n(n+1)/2"
+        ];
+
+        // Add example button
+        window.onload = function() {
+            const randomPrompt = examplePrompts[Math.floor(Math.random() * examplePrompts.length)];
+            document.getElementById('prompt').placeholder += "\n\nExample: " + randomPrompt;
+            updateStep(1);
+        };
+    </script>
+</body>
+</html>

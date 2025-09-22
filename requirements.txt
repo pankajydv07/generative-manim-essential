@@ -1,0 +1,39 @@
+# Core Dependencies for Generative Manim Essential
+
+# Web Framework
+flask==2.2.2
+flask-cors==4.0.0
+gunicorn==20.1.0
+werkzeug==2.3.7
+
+# Environment Management
+python-dotenv==1.0.0
+
+# AI/LLM APIs
+openai>=1.24.0,<2.0.0
+
+# Manim and Video Processing
+manim==0.18.0
+manim-physics==0.4.0
+
+# Utilities
+requests>=2.28.0
+
+# Note: FFmpeg and LaTeX are system dependencies
+# Install separately based on your operating system
+# 
+# Windows: 
+#   - FFmpeg: https://ffmpeg.org/download.html
+#   - MiKTeX: https://miktex.org/download
+#
+# macOS:
+#   - brew install ffmpeg
+#   - brew install --cask mactex
+#
+# Linux:
+#   - sudo apt install ffmpeg
+#   - sudo apt install texlive-full
+
+# Optional: Cloud Storage (uncomment if needed)
+# azure-storage-blob==12.18.2
+# google-cloud-storage==2.10.0
