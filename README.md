@@ -6,6 +6,7 @@ This is a streamlined version of the Generative Manim project containing only th
 
 **Generative Manim** uses Large Language Models (GPT-4o, Claude) to generate mathematical animations with Manim. Users provide text prompts, and the system:
 
+
 1. **Generates Manim Code**: Uses LLMs to create Python code for animations
 2. **Renders Videos**: Executes the Manim code to generate MP4 videos
 3. **Serves Content**: Provides API endpoints for the entire workflow
